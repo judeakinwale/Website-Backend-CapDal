@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { certificateController as controller } from "../dependencies/certificate.dependencies";
 import { authorize, protect } from "../../../middleware/auth";
-import { UserRole } from "../../../types/user";
+import { userRole } from "../../../types/user";
 
 const router = Router();
 
@@ -12,6 +12,6 @@ router.route("/:id").patch(controller.update);
 router.route("/:id").put(controller.update);
 router
   .route("/:id")
-  .delete(protect, authorize(UserRole.Admin), controller.delete);
+  .delete(protect, authorize(userRole.Admin), controller.delete);
 
 export default router;

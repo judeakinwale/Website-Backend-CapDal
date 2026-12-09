@@ -9,7 +9,14 @@ import { Project } from "../types/project";
 const projectSchema = new mongoose.Schema<Project>(
   {
     ...baseSchemaSnippet,
-    image: { type: String, required: true },
+    images: [
+      {
+        title: String,
+        url: { type: String, required: true },
+        description: String,
+        order: Number,
+      },
+    ],
     description: String,
     category: String,
     blurb: String,

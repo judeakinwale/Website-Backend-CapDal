@@ -18,11 +18,11 @@ class UserService extends BaseService<InternalUser> {
     minLength: number = 5,
   ) => {
     const errMsg = `[${this.name}] Invalid password(s) provided`;
-    if (!password || password?.length < 1) throw new ErrorResponse(errMsg);
+    if (!password || password?.length < 1) throw new ErrorResponse(errMsg, 400);
 
     const pwd = typeof password === "string" ? [password] : password;
     const exists = pwd.every((p) => Boolean(p) && p.length >= minLength); // ?.trim() - trimming seems dumb
-    if (!exists) throw new ErrorResponse(errMsg);
+    if (!exists) throw new ErrorResponse(errMsg, 400);
   };
 
   private _encryptPassword = async (password: string): Promise<string> => {

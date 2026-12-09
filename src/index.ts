@@ -21,6 +21,7 @@ import errorHandler from "./middleware/error";
 // import routers
 import userRouter from "./modules/cms/routes/user.routes";
 import certificateRouter from "./modules/cms/routes/certificate.routes";
+import collaboratorRouter from "./modules/cms/routes/collaborator.routes";
 import identityRouter from "./modules/cms/routes/identity.routes";
 import timelineRouter from "./modules/cms/routes/timeline.routes";
 import projectCategoryRouter from "./modules/cms/routes/project-category.routes";
@@ -36,6 +37,9 @@ import inquiryRouter from "./modules/cms/routes/inquiry.routes";
 import serviceRouter from "./modules/cms/routes/service.routes";
 import contactInfoRouter from "./modules/cms/routes/contact-info.routes";
 import directorRouter from "./modules/cms/routes/director.routes";
+// -----
+import loginRouter from "./modules/auth/routes/login.routes";
+import registerRouter from "./modules/auth/routes/register.routes";
 
 const port = Settings.PORT;
 const allowedOrigins = Settings.ALLOWED?.split(",").map((o) => o?.trim());
@@ -79,6 +83,7 @@ app.use(rateLimit({ windowMs: oneMin, limit: oneMinLimit }));
 // app.use();
 app.use("/api/v1/user/", userRouter);
 app.use("/api/v1/certificate/", certificateRouter);
+app.use("/api/v1/collaborator/", collaboratorRouter);
 app.use("/api/v1/identity/", identityRouter);
 app.use("/api/v1/timeline/", timelineRouter);
 app.use("/api/v1/project-category/", projectCategoryRouter);
@@ -94,6 +99,9 @@ app.use("/api/v1/inquiry/", inquiryRouter);
 app.use("/api/v1/service/", serviceRouter);
 app.use("/api/v1/contact-info/", contactInfoRouter);
 app.use("/api/v1/director/", directorRouter);
+// -----
+app.use("/api/v1/auth/", loginRouter);
+app.use("/api/v1/auth/", registerRouter);
 
 // ----- error handler
 app.use(errorHandler);
