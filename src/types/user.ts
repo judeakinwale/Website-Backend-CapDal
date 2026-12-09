@@ -1,9 +1,11 @@
 import { DefaultItem } from "./default";
 
-export enum UserRole {
-  "Admin" = "Admin",
-  "User" = "User",
-}
+export const userRole = {
+  Admin: "Admin",
+  User: "User",
+} as const;
+
+export type UserRole = (typeof userRole)[keyof typeof userRole]; // reference the values of userRole
 
 export interface User extends DefaultItem {
   name: string;

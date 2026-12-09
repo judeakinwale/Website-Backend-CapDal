@@ -10,7 +10,10 @@ export const protect = asyncHandler(
       const user = await jwtService.getTokenUser(req);
       res.locals.user = user;
     } catch (error) {
-      throw new ErrorResponse(`[Auth Middleware] Not authorized -> ${error}`);
+      throw new ErrorResponse(
+        `[Auth Middleware] Not authorized -> ${error}`,
+        401,
+      );
     }
 
     next();
@@ -27,7 +30,7 @@ export const authorize =
         500,
       );
 
-    const isAuthorized = roles?.every((r) => user.roles.includes(r));
+    const isAuthorized = roles?.some((r) => user.roles.includes(r));
     if (!isAuthorized)
       throw new ErrorResponse(
         `[Auth Middleware] You are not authorized to perform this action.`,

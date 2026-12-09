@@ -5,12 +5,15 @@ import { isDevEnv } from "../config/settings";
 import { normalizeMongooseError } from "../utils/mongoose.error";
 
 const errorHandler = (
-  err: Error | MongooseErrorNS,
+  err: Error | ErrorResponse | MongooseErrorNS,
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  let error = new ErrorResponse(err.message, 500, { cause: err });
+  let error =
+    err instanceof ErrorResponse
+      ? err
+      : new ErrorResponse(err.message, 500, { cause: err });
 
   // log to console for dev
   if (isDevEnv) console.log(err);

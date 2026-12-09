@@ -1,5 +1,8 @@
+// import { ObjectId } from "mongoose";
+
 export interface DefaultItem {
-  id?: string;
+  // _id?: ObjectId | string; // from mongo
+  id?: string; // from json representation
 
   title?: string;
   value?: string;
