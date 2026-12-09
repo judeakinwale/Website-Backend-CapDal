@@ -94,18 +94,24 @@ export class ModelRepository<T> {
     return id;
   };
 
-  findAll = async (filter: QueryFilter<T>) => {
+  findAll = async (filter?: QueryFilter<T>) => {
     const items = await this.model.find(filter).populate(this.populate);
     return items;
   };
 
-  findOne = async (filter: QueryFilter<T>) => {
-    const item = await this.model.findOne(filter).populate(this.populate);
+  findOne = async (filter?: QueryFilter<T>, select: string = "") => {
+    const item = await this.model
+      .findOne(filter)
+      .populate(this.populate)
+      .select(select);
     return item;
   };
 
-  findById = async (id: ObjectId) => {
-    const item = await this.model.findById(id).populate(this.populate);
+  findById = async (id: ObjectId, select: string = "") => {
+    const item = await this.model
+      .findById(id)
+      .populate(this.populate)
+      .select(select);
     return item;
   };
 

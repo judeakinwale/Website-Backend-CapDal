@@ -5,7 +5,7 @@ import {
   ResetPasswordRequest,
   VerifyActivationRequest,
 } from "../dto/register.dto";
-import { BaseUser, InternalUser, UserRole } from "../../../types/user";
+import { BaseUser, InternalUser, userRole } from "../../../types/user";
 import UserService from "../../cms/services/user.service";
 import OTPService from "./otp.service";
 import ErrorResponse from "../../../utils/errorResponse";
@@ -29,7 +29,7 @@ export class RegisterService {
   }) {
     if (payload.password !== payload.confirmPassword)
       throw new ErrorResponse(
-        `[${this.name}] password and password confiramtion don't match`,
+        `[${this.name}] password and password confirmation don't match`,
         400,
       );
   }
@@ -42,13 +42,13 @@ export class RegisterService {
 
     const createPayload: InternalUser = {
       ...payload,
-      roles: payload.roles || [UserRole.User],
+      roles: payload.roles || [userRole.User],
     };
 
     const registered = await this.userService.create(createPayload, user);
 
     const registerData: RegisterResponse = {
-      ...registered,
+      ...registered.toJSON(),
       token: "",
       tokenExpiresAt: Date.now(),
     };

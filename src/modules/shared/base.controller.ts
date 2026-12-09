@@ -27,9 +27,13 @@ export class BaseController<T extends DefaultItem> {
 
   // TODO: implement advancedResults middleware functionality here by
   // TODO: parsing req.query into mongoose.QueryFilter<T>
-  static parseReqQuery = (query: Record<string, any>): QueryFilter<any> => {
+  static parseReqQuery = (
+    query: Record<string, any>,
+  ): QueryFilter<any> | undefined => {
+    if (!query || !Object.keys(query).length) return;
+
     const queryCopy = { ...query };
-    return {};
+    return queryCopy;
   };
 
   find = asyncHandler(
@@ -65,7 +69,9 @@ export class BaseController<T extends DefaultItem> {
     async (req: Request, res: Response, next: NextFunction) => {
       const user = BaseController.parseUserFromRes(res);
 
-      const created = await this.service.create(req.body, user);
+      const created = Array.isArray(req.body)
+        ? await this.service.createMultiple(req.body, user)
+        : await this.service.create(req.body, user);
 
       const resp: APIResponse = {
         success: true,

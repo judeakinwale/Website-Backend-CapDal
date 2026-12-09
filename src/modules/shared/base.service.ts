@@ -20,7 +20,7 @@ export class BaseService<T extends DefaultItem> {
     this.repo = repo;
   }
 
-  static normalizeId = (id: ObjectId | string): ObjectId => {
+  normalizeId = (id: ObjectId | string): ObjectId => {
     const validId = ModelRepository.getValidId(id);
     if (!validId)
       throw new ErrorResponse(`[${this.name}] Invalid id provided!`, 400);
@@ -28,7 +28,8 @@ export class BaseService<T extends DefaultItem> {
     return validId;
   };
 
-  private _normalizeId = BaseService.normalizeId;
+  private _normalizeId = this.normalizeId;
+  // private _normalizeId = BaseService.normalizeId;
 
   normalizeUserId = (user?: BaseUser): ObjectId | undefined => {
     if (!user?.id) return;
@@ -46,7 +47,7 @@ export class BaseService<T extends DefaultItem> {
       );
   };
 
-  find = async (filter: QueryFilter<T>): Promise<DocInstance<T>[]> => {
+  find = async (filter?: QueryFilter<T>): Promise<DocInstance<T>[]> => {
     const items = await this.repo.findAll(filter);
 
     return items;
@@ -55,12 +56,13 @@ export class BaseService<T extends DefaultItem> {
   findOne = async (
     id?: ObjectId | string,
     filter?: QueryFilter<T>,
+    select: string = "",
   ): Promise<DocInstance<T>> => {
     this.ensureIdOrFilter(id, filter);
 
     let item: DocInstance<T> | null = null;
-    if (id) item = await this.repo.findById(this._normalizeId(id));
-    if (filter) item = await this.repo.findOne(filter);
+    if (id) item = await this.repo.findById(this._normalizeId(id), select);
+    else if (filter) item = await this.repo.findOne(filter, select);
 
     if (!item)
       throw new ErrorResponse(
@@ -86,6 +88,23 @@ export class BaseService<T extends DefaultItem> {
     return created;
   }
 
+  async createMultiple(
+    payload: T[],
+    user?: BaseUser,
+  ): Promise<DocInstance<T>[]> {
+    const userId = this.normalizeUserId(user);
+    payload = payload.map((item) => updateDocMetadata<T>(item, userId));
+
+    const created = await this.repo.createMultiple(payload);
+    if (!created)
+      throw new ErrorResponse(
+        `[${this.name}] Error creating multiple ${this.entityName}s!`,
+        400,
+      );
+
+    return created;
+  }
+
   async update(
     payload: UpdateQuery<T>,
     id?: ObjectId | string,
@@ -101,7 +120,9 @@ export class BaseService<T extends DefaultItem> {
     let updated: DocInstance<T> | null = null;
     if (id)
       updated = await this.repo.updateById(this._normalizeId(id), payload);
-    if (filter) updated = await this.repo.updateOne(filter, payload, upsert);
+    else if (filter)
+      updated = await this.repo.updateOne(filter, payload, upsert);
+
     if (!updated)
       throw new ErrorResponse(
         `[${this.name}] Error updating ${this.entityName}!`,
@@ -129,8 +150,9 @@ export class BaseService<T extends DefaultItem> {
         this._normalizeId(id),
         payload,
       );
-    if (filter)
+    else if (filter)
       updated = await this.repo.updateOneWithSave(filter, payload, upsert);
+
     if (!updated)
       throw new ErrorResponse(
         `[${this.name}] Error updating ${this.entityName}!`,
@@ -152,7 +174,8 @@ export class BaseService<T extends DefaultItem> {
 
     let deleted: DocInstance<T> | null = null;
     if (id) deleted = await this.repo.deleteById(this._normalizeId(id));
-    if (filter) deleted = await this.repo.deleteOne(filter);
+    else if (filter) deleted = await this.repo.deleteOne(filter);
+
     if (!deleted)
       throw new ErrorResponse(
         `[${this.name}] Error deleting ${this.entityName}!`,

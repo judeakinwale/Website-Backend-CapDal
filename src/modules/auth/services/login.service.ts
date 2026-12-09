@@ -56,7 +56,11 @@ export class LoginService {
 
   login = async (payload: LoginRequest): Promise<LoginResponse> => {
     const { email, password } = payload;
-    const user = await this.userService.findOne(undefined, { email });
+    const user = await this.userService.findOne(
+      undefined,
+      { email },
+      "+password",
+    );
     if (!user) throw new ErrorResponse(`[${this.name}] User not found!`, 400);
 
     const isMatch = await this.userService.matchPassword(password, user);
@@ -67,7 +71,8 @@ export class LoginService {
     // ? handle 2fa with otp, if user has it configured, providing an early return using
     // return await this.send_otp(user as BaseUser)
 
-    const loginData = await this.generateLoginResponse(user as BaseUser);
+    const userData = user.toJSON() as BaseUser;
+    const loginData = await this.generateLoginResponse(userData);
 
     return loginData;
   };

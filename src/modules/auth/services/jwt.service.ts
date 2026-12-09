@@ -3,6 +3,7 @@ import { BaseUser } from "../../../types/user";
 import { JWTPayload, jwtVerify, decodeJwt, SignJWT } from "jose";
 import ErrorResponse from "../../../utils/errorResponse";
 import { Settings } from "../../../config/settings";
+import { tryParse, tryStringify } from "../../../utils/json.utils";
 
 class JWTService {
   constructor() {}
@@ -23,6 +24,8 @@ class JWTService {
 
   getTokenUser = async (req: Request, verify?: boolean): Promise<BaseUser> => {
     const token = this.getToken(req);
+    console.log({ token });
+
     const user = verify
       ? await this.verifyToken(token)
       : this.decodeToken(token);
@@ -34,7 +37,10 @@ class JWTService {
   generateToken = async (user: BaseUser): Promise<string> => {
     const secretKey = new TextEncoder().encode(Settings.JWT_SECRET);
 
-    let jwtBuilder = new SignJWT({ ...user })
+    const cleanedUser = tryParse<BaseUser>(tryStringify(user));
+    delete (cleanedUser as any).password;
+
+    let jwtBuilder = new SignJWT({ ...cleanedUser }) // { ...user }
       .setProtectedHeader({ alg: Settings.JWT_ALGORITHM })
       .setIssuedAt()
       .setExpirationTime(Settings.JWT_EXPIRE);

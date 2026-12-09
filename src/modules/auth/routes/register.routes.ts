@@ -4,7 +4,7 @@ import { protect } from "../../../middleware/auth";
 
 const router = Router();
 
-router.route("/").post(controller.register);
+router.route("/register").post(controller.register);
 router.route("/forgot-password").post(controller.forgotPassword);
 router.route("/reset-password").post(controller.resetPassword);
 router
