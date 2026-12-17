@@ -11,10 +11,12 @@ class JWTService {
   getToken = (req: Request): string => {
     const bearerToken = req.headers.authorization;
     const isBearerToken = bearerToken?.startsWith("Bearer");
-    if (!bearerToken || !isBearerToken)
+    const accessTokenInCookies = req.cookies?.access_token as string;
+
+    if ((!bearerToken || !isBearerToken) && !accessTokenInCookies)
       throw new ErrorResponse(`[Auth] Invalid token provided`);
 
-    const token = bearerToken?.split(" ")[1];
+    const token = bearerToken?.split(" ")[1] || accessTokenInCookies;
     if (!token) throw new ErrorResponse(`[Auth] Not authorized`);
 
     return token;

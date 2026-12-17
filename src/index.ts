@@ -6,6 +6,7 @@ import helmet, { HelmetOptions } from "helmet";
 import { xss } from "express-xss-sanitizer";
 import cors from "cors";
 import hpp from "hpp";
+import cookieParser from "cookie-parser";
 
 import fileUpload from "express-fileupload";
 import sanitize from "./middleware/sanitize";
@@ -45,6 +46,7 @@ const port = Settings.PORT;
 const allowedOrigins = Settings.ALLOWED?.split(",").map((o) => o?.trim());
 const oneMin = 10 * 60 * 1000;
 const oneMinLimit = Settings.MINUTE_RATE_LIMIT;
+console.log({ allowedOrigins });
 
 // path to the public folder relative to entrypoint (index.ts)
 // __dirname is the path to the currently running file (index.ts)
@@ -62,10 +64,11 @@ connectDB();
 const app: Express = express();
 
 // ----- setup middleware
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(helmet(defaultHelmetConfig)); // set security headers
 app.use(xss()); // prevent cross site scripting
 app.use(hpp()); // prevent http param pollution
+app.use(cookieParser());
 
 // ----- unsanitized / unparsed routes
 // app.use();
