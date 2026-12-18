@@ -65,7 +65,8 @@ class JWTService {
     return jwt;
   };
 
-  verifyToken = async (token: string): Promise<BaseUser & JWTPayload> => {
+  verifyToken = async (token: string): Promise<BaseUser & any> => {
+    // & JWTPayload
     const { jwtVerify } = await getJose();
     // const decoded = jwt.verify(token, Settings.JWT_SECRET); // using jsonwebtoken
 
