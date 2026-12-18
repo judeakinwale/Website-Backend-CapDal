@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { BaseUser } from "../../../types/user";
 // import { JWTPayload, jwtVerify, decodeJwt, SignJWT } from "jose";
 const getJose = async () => import("jose");
-import type { JWTPayload } from "jose";
+// import type { JWTPayload } from "jose";
 import ErrorResponse from "../../../utils/errorResponse";
 import { Settings } from "../../../config/settings";
 import { tryParse, tryStringify } from "../../../utils/json.utils";
@@ -24,7 +24,8 @@ class JWTService {
     return token;
   };
 
-  decodeToken = async (token: string): Promise<BaseUser & JWTPayload> => {
+  // : Promise<BaseUser & JWTPayload>
+  decodeToken = async (token: string) => {
     const { decodeJwt } = await getJose();
     return decodeJwt<BaseUser>(token);
   };
@@ -65,7 +66,8 @@ class JWTService {
     return jwt;
   };
 
-  verifyToken = async (token: string): Promise<BaseUser & JWTPayload> => {
+  // : Promise<BaseUser & JWTPayload>
+  verifyToken = async (token: string) => {
     const { jwtVerify } = await getJose();
     // const decoded = jwt.verify(token, Settings.JWT_SECRET); // using jsonwebtoken
 
