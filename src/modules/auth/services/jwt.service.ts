@@ -24,7 +24,7 @@ class JWTService {
     return token;
   };
 
-  decodeToken = async (token: string): Promise<BaseUser> => {
+  decodeToken = async (token: string): Promise<BaseUser & JWTPayload> => {
     const { decodeJwt } = await getJose();
     return decodeJwt<BaseUser>(token);
   };
@@ -65,8 +65,7 @@ class JWTService {
     return jwt;
   };
 
-  verifyToken = async (token: string): Promise<BaseUser & any> => {
-    // & JWTPayload
+  verifyToken = async (token: string): Promise<BaseUser & JWTPayload> => {
     const { jwtVerify } = await getJose();
     // const decoded = jwt.verify(token, Settings.JWT_SECRET); // using jsonwebtoken
 

@@ -43,7 +43,7 @@ export class LoginService {
     if (!token)
       throw new ErrorResponse(`[${this.name}] Failed to generate token!`, 400);
 
-    const decoded = this.jwt.decodeToken(token);
+    const decoded = await this.jwt.decodeToken(token);
 
     const loginData: LoginResponse = {
       ...user,
