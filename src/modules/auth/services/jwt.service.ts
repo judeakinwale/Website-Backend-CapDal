@@ -31,7 +31,6 @@ class JWTService {
 
   getTokenUser = async (req: Request, verify?: boolean): Promise<BaseUser> => {
     const token = this.getToken(req);
-    console.log({ token });
 
     const user = verify
       ? await this.verifyToken(token)

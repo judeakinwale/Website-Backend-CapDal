@@ -129,7 +129,6 @@ app.get("/*path", (req: Request, res: Response) => {
   res.sendFile(indexPath, (err) => res.status(500).send(err));
 });
 
-// if (Settings.NODE_ENV !== "production") {
 const server = app.listen(port, () =>
   console.log(
     `Server running in ${Settings.NODE_ENV} mode on port ${port}`.yellow,
@@ -142,4 +141,3 @@ const closeServer = (server: Server, err: Error | unknown) => {
 
 process.on("uncaughtException", (err) => closeServer(server, err));
 process.on("unhandledRejection", (err) => closeServer(server, err));
-// }
