@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import { BaseUser } from "../../../types/user";
-import { JWTPayload, jwtVerify, decodeJwt, SignJWT } from "jose";
+// import { JWTPayload, jwtVerify, decodeJwt, SignJWT } from "jose";
+const getJose = async () => import("jose");
+import type { JWTPayload } from "jose";
 import ErrorResponse from "../../../utils/errorResponse";
 import { Settings } from "../../../config/settings";
 import { tryParse, tryStringify } from "../../../utils/json.utils";
@@ -22,7 +24,10 @@ class JWTService {
     return token;
   };
 
-  decodeToken = decodeJwt<BaseUser>;
+  decodeToken = async (token: string): Promise<BaseUser> => {
+    const { decodeJwt } = await getJose();
+    return decodeJwt<BaseUser>(token);
+  };
 
   getTokenUser = async (req: Request, verify?: boolean): Promise<BaseUser> => {
     const token = this.getToken(req);
@@ -37,6 +42,8 @@ class JWTService {
 
   // ? exp is a unix timestamp in seconds
   generateToken = async (user: BaseUser): Promise<string> => {
+    const { SignJWT } = await getJose();
+
     const secretKey = new TextEncoder().encode(Settings.JWT_SECRET);
 
     const cleanedUser = tryParse<BaseUser>(tryStringify(user));
@@ -59,6 +66,7 @@ class JWTService {
   };
 
   verifyToken = async (token: string): Promise<BaseUser & JWTPayload> => {
+    const { jwtVerify } = await getJose();
     // const decoded = jwt.verify(token, Settings.JWT_SECRET); // using jsonwebtoken
 
     const secretKey = new TextEncoder().encode(Settings.JWT_SECRET); // convert string to Uint8Array
