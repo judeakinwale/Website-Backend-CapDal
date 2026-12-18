@@ -32,6 +32,7 @@ import newsTagRouter from "./modules/cms/routes/news-tag.routes";
 import newsCategoryRouter from "./modules/cms/routes/news-category.routes";
 import newsRouter from "./modules/cms/routes/news.routes";
 import navLinkRouter from "./modules/cms/routes/nav-link.routes";
+import footerLinkRouter from "./modules/cms/routes/footer-link.routes";
 import socialLinkRouter from "./modules/cms/routes/social-link.routes";
 import statRouter from "./modules/cms/routes/stat.routes";
 import inquiryRouter from "./modules/cms/routes/inquiry.routes";
@@ -46,7 +47,6 @@ const port = Settings.PORT;
 const allowedOrigins = Settings.ALLOWED?.split(",").map((o) => o?.trim());
 const oneMin = 10 * 60 * 1000;
 const oneMinLimit = Settings.MINUTE_RATE_LIMIT;
-console.log({ allowedOrigins });
 
 // path to the public folder relative to entrypoint (index.ts)
 // __dirname is the path to the currently running file (index.ts)
@@ -96,6 +96,7 @@ app.use("/api/v1/news-tag/", newsTagRouter);
 app.use("/api/v1/news-category/", newsCategoryRouter);
 app.use("/api/v1/news/", newsRouter);
 app.use("/api/v1/nav-link/", navLinkRouter);
+app.use("/api/v1/footer-link/", footerLinkRouter);
 app.use("/api/v1/social-link/", socialLinkRouter);
 app.use("/api/v1/stat/", statRouter);
 app.use("/api/v1/inquiry/", inquiryRouter);

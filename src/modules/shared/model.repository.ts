@@ -122,12 +122,21 @@ export class ModelRepository<T> {
     //   // await auditService.create("create", this.model.toString(), this.session);
     //   return created
     // });
-    const created = await this.model.create(payload);
+
+    const updatedPayload = {
+      ...payload,
+      isActive: ((payload as any).isActive ?? true) as boolean,
+    };
+    const created = await this.model.create(updatedPayload);
     return created;
   };
 
   createMultiple = async (payload: Partial<T>[]) => {
-    const created = await this.model.create(payload);
+    const updatedPayload = payload.map((p) => ({
+      ...p,
+      isActive: ((p as any).isActive ?? true) as boolean,
+    }));
+    const created = await this.model.create(updatedPayload);
     return created;
   };
 
@@ -140,15 +149,24 @@ export class ModelRepository<T> {
     upsert: boolean = false, // create doc, {filter + payload}, if doc matching filter doesn't exist
   ) => {
     const options = upsert ? this.upsertOptions : this.updateOptions;
+
+    const updatedPayload = {
+      ...payload,
+      isActive: ((payload as any).isActive ?? true) as boolean,
+    };
     const updated = await this.model
-      .findOneAndUpdate(filter, payload, options)
+      .findOneAndUpdate(filter, updatedPayload, options)
       .populate(this.populate);
     return updated;
   };
 
   updateById = async (id: ObjectId, payload: UpdateQuery<T>) => {
+    const updatedPayload = {
+      ...payload,
+      isActive: ((payload as any).isActive ?? true) as boolean,
+    };
     const updated = await this.model
-      .findByIdAndUpdate(id, payload, this.updateOptions)
+      .findByIdAndUpdate(id, updatedPayload, this.updateOptions)
       .populate(this.populate);
     return updated;
   };
@@ -176,12 +194,17 @@ export class ModelRepository<T> {
     const existing = await this.findOne(filter);
     if (!existing && !upsert) return null;
 
+    const updatedPayload = {
+      ...payload,
+      isActive: ((payload as any).isActive ?? true) as boolean,
+    };
+
     if (existing) {
-      const updated = await this._manualUpdate(existing, payload);
+      const updated = await this._manualUpdate(existing, updatedPayload);
       return updated;
     }
 
-    const createPayload = { ...filter, ...payload };
+    const createPayload = { ...filter, ...updatedPayload };
     const created = await this.create(createPayload);
 
     return created;

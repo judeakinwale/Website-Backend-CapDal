@@ -15,6 +15,15 @@ export interface NavLink extends DefaultItem {
   contentDisplay?: NavLinkContentDisplay;
 }
 
+export enum FooterLinkContentDisplay {}
+export interface FooterLink extends Omit<
+  NavLink,
+  "subLinks" | "contentDisplay"
+> {
+  subLinks?: FooterLink[];
+  contentDisplay?: FooterLinkContentDisplay;
+}
+
 export interface SocialLink extends DefaultLinkItem {
   // icon: string; // Lucide react icon // ? this is already handled using the title
 }

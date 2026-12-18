@@ -28,7 +28,7 @@ const sectionSchema = new mongoose.Schema<Section>(
     links: [
       {
         title: String,
-        url: { type: String, required: true },
+        url: { type: String, required: false },
         description: String,
         order: Number,
       },
